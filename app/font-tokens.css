@@ -1,0 +1,5 @@
+/* Fontsource serves these files locally from node_modules. No build-time Google Fonts request. */
+:root {
+  --font-display: "Bodoni Moda Variable";
+  --font-sans: "Source Sans 3 Variable";
+}
