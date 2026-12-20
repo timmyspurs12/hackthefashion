@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ComparisonInspector, { type RenderPair } from "./comparison-inspector";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type UploadKind = "person" | "garment";
@@ -194,6 +195,7 @@ export default function DrapeWorkbench() {
   const [notice, setNotice] = useState<Notice>(null);
   const [submitting, setSubmitting] = useState(false);
   const [activeView, setActiveView] = useState<"compare" | "change">("compare");
+  const [renderPair, setRenderPair] = useState<RenderPair | null>(null);
   const objectUrls = useRef<string[]>([]);
 
   useEffect(() => {
@@ -227,6 +229,7 @@ export default function DrapeWorkbench() {
   );
 
   function setUpload(kind: UploadKind, file: File) {
+    setRenderPair(null);
     const preview = URL.createObjectURL(file);
     objectUrls.current.push(preview);
     if (kind === "person") {
@@ -242,6 +245,7 @@ export default function DrapeWorkbench() {
   }
 
   function clearUpload(kind: UploadKind) {
+    setRenderPair(null);
     if (kind === "person") {
       if (personPreview) URL.revokeObjectURL(personPreview);
       setPersonFile(null);
@@ -265,6 +269,7 @@ export default function DrapeWorkbench() {
     setConsent(false);
     setNotice(null);
     setActiveView("compare");
+    setRenderPair(null);
   }
 
   async function handlePrepareComparison() {
@@ -519,35 +524,12 @@ export default function DrapeWorkbench() {
                 </div>
               </div>
 
-              {activeView === "compare" ? (
-                <div className="render-grid">
-                  <article className="render-card">
-                    <div className="render-card-head"><div><span className="render-index">A</span><div><h4>Less volume</h4><p>Controlled visual variation</p></div></div><span className="render-value">−{volumeShift}%</span></div>
-                    <div className="render-well">
-                      <span className="render-coordinate">DR / A</span>
-                      <div className="render-crosshair" aria-hidden="true"><i /><i /></div>
-                      <div className="render-empty-content"><span className="render-orbit"><span /></span><strong>{personFile && garmentFile ? "Ready for a live render" : "Your preview starts here"}</strong><p>{personFile && garmentFile ? "Both source images are in place. Connect Clothsy to generate this variation." : "Add your photo and the garment listing to prepare this canvas."}</p></div>
-                      <span className="render-well-footer">AWAITING CLOTHSY IMAGE</span>
-                    </div>
-                    <p className="render-caption">A smaller-looking volume simulation</p>
-                  </article>
-                  <article className="render-card render-card-accent">
-                    <div className="render-card-head"><div><span className="render-index">B</span><div><h4>More volume</h4><p>Controlled visual variation</p></div></div><span className="render-value">+{volumeShift}%</span></div>
-                    <div className="render-well">
-                      <span className="render-coordinate">DR / B</span>
-                      <div className="render-crosshair" aria-hidden="true"><i /><i /></div>
-                      <div className="render-empty-content"><span className="render-orbit render-orbit-blue"><span /></span><strong>{personFile && garmentFile ? "Ready for a live render" : "Your second view"}</strong><p>{personFile && garmentFile ? "The paired variation will appear here after the provider returns a real image." : "The second canvas will show the alternate visual variation."}</p></div>
-                      <span className="render-well-footer">AWAITING CLOTHSY IMAGE</span>
-                    </div>
-                    <p className="render-caption">A larger-looking volume simulation</p>
-                  </article>
-                </div>
-              ) : (
-                <div className="change-workspace">
-                  <div className="change-layers" aria-hidden="true"><span className="layer layer-back" /><span className="layer layer-front" /><span className="layer-axis" /></div>
-                  <div><span className="panel-kicker">IMAGE DIFFERENCE ANALYSIS</span><h4>Inspect what changed.</h4><p>This view will compare the garment region after two genuine Clothsy renders are available. No difference score is shown before that comparison exists.</p></div>
-                </div>
-              )}
+              <ComparisonInspector
+                view={activeView}
+                renderPair={renderPair}
+                sourceGarmentPreview={garmentPreview}
+                volumeShift={volumeShift}
+              />
 
               <div className="canvas-bottomline"><span><i /> Preview engine: {apiState === "checking" ? "checking" : "not yet connected"}</span><span>SIMULATED VOLUME ≠ GARMENT SIZE</span></div>
               <div className="integrity-card">
